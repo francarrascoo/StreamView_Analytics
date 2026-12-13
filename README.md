@@ -3,10 +3,26 @@
 Este repositorio reúne la solución de visualización que construimos para StreamView Analytics, una plataforma de
 streaming que necesita decidir qué contenido adquirir, qué promover y dónde invertir a partir de su catálogo de
 películas y series. Es nuestro proyecto de ADY1104 Visualización de Datos en Duoc UC. Esta versión corresponde a la
-EP5, la revisión crítica y optimización de lo que fuimos construyendo durante el semestre, y es la misma que
-presentamos en la defensa de la EP6.
+Evaluación Final Transversal (EFT): parte de lo que presentamos en la EP5 y la EP6 y suma las mejoras que propusimos
+después de esa defensa, junto con el informe ejecutivo y la presentación final.
 
 Equipo: Felipe Ahumada Silva y Francisca Carrasco Lozano.
+
+## Qué cambió para la EFT
+
+En la EP5 y la EP6 no recibimos observaciones del docente, así que las mejoras de esta entrega salen de nuestra propia
+revisión del dashboard. Nos concentramos en la parte que lee la gerencia:
+
+1. El plan de acción del Directorio ahora se lee por responsable. Antes era una lista numerada de textos largos;
+   ahora las acciones se agrupan por gerencia, cada una lleva su KPI y la misma etiqueta de estado de las tarjetas, y
+   el titular dice cuántas acciones y gerencias hay. Al pie quedan el plazo y la regla de revisión trimestral.
+2. Las etiquetas de los gráficos con línea de meta ya no quedan tapadas por la raya de la meta, por ejemplo en los
+   valores de Suecia, China o Alemania.
+3. Los titulares que cambian con los filtros respetan la concordancia: dicen "supera" o "superan" según cuántos
+   países o géneros quedan, y avisan cuando ninguno supera la meta.
+
+El informe ejecutivo de la EFT explica estas mejoras y muestra el antes y el después del plan de acción, y la presentación resume
+todo el proyecto en una sola historia: la calidad que buscamos ya existe en el catálogo, pero hoy casi no la compramos.
 
 ## Qué cambió en la EP5
 
@@ -54,9 +70,14 @@ bien evaluadas recuperan su presupuesto el 77% de las veces, frente al 58% de la
 | dashboard | El dashboard interactivo (app.py, hecho con Streamlit y Plotly), el módulo streamview con la carga de datos y la definición de los KPIs, las pruebas y las dependencias |
 | data | Los dos archivos CSV oficiales del caso, sin modificar |
 | docs | El caso semestral |
-| entregables | Los informes y presentaciones de cada etapa, en las carpetas EP1 y EP2, EP3 y EP4, y EP5 y EP6 |
+| entregables | Los informes y presentaciones de cada etapa, en las carpetas EP1 y EP2, EP3 y EP4, EP5 y EP6, y ET |
 | images | Los 17 gráficos que genera el notebook |
 | notebooks | El análisis exploratorio, con la auditoría de calidad de datos, las métricas, los KPIs y las visualizaciones |
+
+La pauta sugiere una carpeta src/ para el código reutilizable. En este proyecto ese papel lo cumple
+dashboard/streamview: datos.py carga e integra los dos archivos del caso y kpis.py define los tres KPIs, sus metas y
+la regla de estado. Lo dejamos junto al dashboard porque es el código que el dashboard importa y el que verifican las
+pruebas, así que cada cifra se calcula en un solo lugar y el proyecto se ejecuta sin configurar rutas adicionales.
 
 ## Los datos
 
@@ -161,4 +182,6 @@ líneas se usan solo para mostrar el tiempo y los gráficos de dispersión solo 
 La carpeta entregables está ordenada por etapa del semestre. En EP1 y EP2 están el informe ejecutivo y la
 presentación de la primera etapa. En EP3 y EP4 están el informe ejecutivo de la EP3, la infografía de mercados y la
 presentación de la EP4. En EP5 y EP6 están el informe ejecutivo final de la EP5 y la presentación para la defensa
-de la EP6, en PowerPoint y PDF. Las etapas anteriores se conservan como referencia del antes y el después.
+de la EP6, en PowerPoint y PDF. En ET están los entregables de la Evaluación Final Transversal: el informe
+ejecutivo en PDF y la presentación de la defensa, en PowerPoint y PDF, con notas para el orador en cada diapositiva.
+Las etapas anteriores se conservan como referencia del antes y el después.
