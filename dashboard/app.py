@@ -318,11 +318,17 @@ def barras(etiquetas, valores, colores, texto_fmt, alto=None, meta=None, meta_tx
     Si los valores son porcentajes, la escala es siempre de 0 a 100%."""
     n = len(valores)
     textos = textos or [texto_fmt(v) for v in valores]
+    # Con línea de meta, el valor va como anotación con fondo: la línea pasa por detrás del número
+    # en vez de atravesarlo (antes "28%" o "26%" quedaban cruzados por la raya de la meta).
     fig = go.Figure(go.Bar(x=valores, y=etiquetas, orientation="h", marker_color=colores,
                            marker_pattern_shape=patrones, marker_pattern_fgcolor=FONDO if patrones else None,
                            marker_pattern_fillmode="overlay", marker_pattern_solidity=0.35,
-                           text=textos, textposition="outside",
+                           text=None if meta is not None else textos, textposition="outside",
                            cliponaxis=False, textfont=dict(size=13), hoverinfo="skip"))
+    if meta is not None:
+        for e, v, t in zip(etiquetas, valores, textos):
+            fig.add_annotation(x=v, y=e, text=t, xanchor="left", xshift=3, showarrow=False,
+                               font=dict(size=13, color=INK), bgcolor=FONDO, borderpad=1)
     resumen_accesible(f"Gráfico de barras horizontales{': ' + que if que else ''}. "
                       + "; ".join(f"{sin_html(e)}: {t}" for e, t in zip(etiquetas, textos))
                       + (f". Línea de referencia: {meta_txt}." if meta is not None else "."))
@@ -515,9 +521,12 @@ def card_k1_paises():
     if elegidos:
         titulo = lista_es([f"{nombre_pais(c)} queda {list(mk.index).index(c) + 1}° de {len(mk)}" for c in elegidos])
     elif sobre and US in mk.index:
-        titulo = f"Solo {lista_es(sobre)} superan la meta de 30%; EE.UU. queda en {pct(mk.loc[US, 'bien'])}"
+        titulo = (f"Solo {lista_es(sobre)} {'supera' if len(sobre) == 1 else 'superan'} la meta de 30%; "
+                  f"EE.UU. queda en {pct(mk.loc[US, 'bien'])}")
+    elif not sobre:
+        titulo = "Ningún país supera la meta de 30%"
     else:
-        titulo = f"{len(sobre)} países superan la meta de 30%"
+        titulo = "1 país supera la meta de 30%" if len(sobre) == 1 else f"{len(sobre)} países superan la meta de 30%"
     with tarjeta(pregunta, titulo, "Películas bien evaluadas (nota 7 o más) por país · verde: supera la meta · "
                                    "(K2): mercados del KPI K2"):
         datos = mk.head(9)
@@ -540,8 +549,14 @@ def card_k1_generos():
     if r.empty:
         return sin_datos(pregunta, "No hay géneros con suficientes películas calificadas")
     cumplen = [nombre_genero(g) for g in r.index if r.loc[g, "bien"] >= k.meta]
-    with tarjeta(pregunta, f"{len(cumplen)} de {len(r)} géneros superan la meta; {lista_es(cumplen[:3])} lideran y "
-                           f"{nombre_genero(r.index[-1])} queda último",
+    ultimo = nombre_genero(r.index[-1])
+    if not cumplen:
+        titulo = f"Ningún género supera la meta; {nombre_genero(r.index[0])} queda primero y {ultimo} último"
+    else:
+        lideres = cumplen[:3]
+        titulo = (f"{len(cumplen)} de {len(r)} géneros {'supera' if len(cumplen) == 1 else 'superan'} la meta; "
+                  f"{lista_es(lideres)} {'lidera' if len(lideres) == 1 else 'lideran'} y {ultimo} queda último")
+    with tarjeta(pregunta, titulo,
                  "Películas bien evaluadas (nota 7 o más) por género · verde: supera la meta"):
         barras([nombre_genero(g) for g in r.index], list(r["bien"]), [VERDE if v >= k.meta else GRIS for v in r["bien"]],
                pct, meta=k.meta, meta_txt="meta 30%", alto=min(470, 22 * len(r) + 40),
