@@ -143,7 +143,13 @@ st.markdown(f"""
 .bullet .bar {{ position:absolute; top:4px; height:4px; left:0; background:var(--ink); }}
 .bullet .tick {{ position:absolute; top:-3px; width:3px; height:18px; background:var(--ink); }}
 .leyenda {{ font-size:.82rem; color:var(--muted); margin:0 0 .35rem 0; }}
-.decision li {{ margin-bottom:.5rem; font-size:.95rem; line-height:1.35; }}
+.plan-grupo {{ border-top:1px solid var(--borde); padding:.55rem 0 .15rem 0; margin-top:.45rem; }}
+.plan-resp {{ font-size:.82rem; font-weight:650; color:var(--muted); margin-bottom:.35rem; }}
+.plan-fila {{ display:grid; grid-template-columns: 7.4rem 1fr; gap:.5rem; align-items:baseline; margin-bottom:.45rem; }}
+.plan-kpi {{ display:flex; align-items:baseline; gap:.4rem; white-space:nowrap; }}
+.plan-id {{ font-size:.9rem; font-weight:700; color:var(--ink); }}
+.plan-accion {{ font-size:.95rem; line-height:1.35; color:var(--ink); }}
+.plan-pie {{ border-top:1px solid var(--borde); padding-top:.5rem; margin-top:.35rem; font-size:.82rem; color:var(--muted); }}
 button[data-baseweb="tab"] p {{ font-size: 1rem; font-weight: 600; }}
 </style>
 """, unsafe_allow_html=True)
@@ -470,14 +476,32 @@ def sin_datos(pregunta, motivo):
 
 
 def card_decisiones(ids):
+    """Plan de acción agrupado por responsable: primero quién actúa y, debajo, qué hace por cada KPI.
+    El estado usa la misma etiqueta que las tarjetas de KPI (similitud) y las acciones quedan alineadas
+    en una columna (proximidad y alineación), en vez de un párrafo por KPI."""
     res = [(k, r) for k, r in resultados(ids) if r.estado in (NO_CUMPLE, RIESGO)]
-    with tarjeta("¿Qué hacer ahora?", "Cada KPI bajo su meta tiene un responsable y una acción"):
+    grupos = {}
+    for k, r in res:
+        grupos.setdefault(k.responsable, []).append((k, r))
+    n_acc, n_resp = len(res), len(grupos)
+    titulo = (f"{n_acc} {'acción' if n_acc == 1 else 'acciones'}, a cargo de "
+              f"{'una gerencia' if n_resp == 1 else f'{n_resp} gerencias'}") if res else "No hay acciones pendientes"
+    with tarjeta("¿Qué hacer ahora?", titulo):
         if not res:
             st.markdown("Todos los KPIs de esta vista cumplen su meta en este segmento.")
             return
-        items = "".join(f'<li><b>{k.id} ({ESTADOS[r.estado]["texto"].lower()}) · {k.responsable}:</b> {k.accion}</li>'
-                        for k, r in res)
-        st.markdown(f'<ol class="decision" style="padding-left:1.1rem;margin:0">{items}</ol>', unsafe_allow_html=True)
+        html = ""
+        for responsable, items in grupos.items():
+            filas = "".join(
+                f'<div class="plan-fila"><div class="plan-kpi"><span class="plan-id">{k.id}</span>'
+                f'<span class="badge" style="color:{STATUS_COLORS[r.estado]};border-color:{STATUS_COLORS[r.estado]}">'
+                f'{ESTADOS[r.estado]["texto"]}</span></div><div class="plan-accion">{k.accion}</div></div>'
+                for k, r in items)
+            html += (f'<div class="plan-grupo" role="group" aria-label="{responsable}">'
+                     f'<div class="plan-resp">{responsable}</div>{filas}</div>')
+        html += (f'<div class="plan-pie">Plazo: {PLAZO.lower()}. Se revisa cada trimestre: si un KPI no se mueve '
+                 f'en dos trimestres, se revisa la acción que lo sostiene.</div>')
+        st.markdown(html, unsafe_allow_html=True)
 
 
 def card_k1_paises():
